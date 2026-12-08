@@ -5,6 +5,7 @@
 <title>راس السنة في البيت</title>
 <meta name="claude:search" content="Realistic 3D cozy living room scene for New Year. A decorated Christmas tree with baubles, warm string lights and hanging photo frames, gift boxes that open into letters with a photo, message and music player, a fireplace, a snowy night window with fireworks and a flying horse, and a countdown. Built with React and Three.js.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700&display=swap">
 <style>
 :root{--ink:#2b1d12;--gold:#f2b93b;--red:#b8283c}
@@ -252,8 +253,11 @@ function App(){
   const u=()=>setLand(get());addEventListener("resize",u);addEventListener("orientationchange",u);
   
   const i=setInterval(()=>setD(NEW_YEAR-Date.now()),1000);return()=>clearInterval(i)},[]);
- useEffect(()=>{if(land&&st.current==="wait"){st.current="ready";setStage("ready");
-  setTimeout(()=>{st.current="house";setStage("house");live.current=true;api.current.go();if(!GIFTS.length)setTimeout(()=>setFin(true),2500)},4200)}},[land]);
+ const [needFs,setNeedFs]=useState(false);
+ const canFs=!!document.documentElement.requestFullscreen;
+ const startReady=()=>{st.current="ready";setStage("ready");setTimeout(()=>{st.current="house";setStage("house");live.current=true;api.current.go();if(!GIFTS.length)setTimeout(()=>setFin(true),2500)},4200)};
+ const tapIn=()=>{try{document.documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{})}catch(e){}setNeedFs(false);if(st.current==="tap")startReady()};
+ useEffect(()=>{if(land){if(st.current==="wait"){if(canFs){st.current="tap";setStage("tap")}else startReady()}else if(st.current!=="tap"&&canFs&&!document.fullscreenElement)setNeedFs(true)}else{setNeedFs(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}},[land]);
  useEffect(()=>{const a=au.current;setTm([0,0]);if(op!=null&&GIFTS[op].song){a.src=GIFTS[op].song;a.currentTime=0;a.play().catch(()=>{})}else{a.pause();a.removeAttribute("src")}},[op]);
  const s=Math.max(0,Math.floor(d/1e3)),dd=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60);
  const close=()=>{const i=op;setOp(null);api.current.remove(i);const l=left-1;setLeft(l);if(l<=0)setTimeout(()=>setFin(true),1600)};
@@ -271,7 +275,8 @@ function App(){
      h("small",null,fmt(tm[0])+" / "+fmt(tm[1]))),
     h("button",{className:"x",onClick:close},"اقفل الهدية")))),
   fin&&h("div",{className:"ov",style:{background:"#000b",zIndex:30}},h(Scroll)),
-  stage!=="wait"&&h("div",{className:"ov rdy"+(stage==="house"?" off":"")},h("div",{className:"ln"}),h("b",null,"READY"),h("div",{className:"ln"})),
+  (stage==="ready"||stage==="house")&&h("div",{className:"ov rdy"+(stage==="house"?" off":"")},h("div",{className:"ln"}),h("b",null,"READY"),h("div",{className:"ln"})),
+  (stage==="tap"||needFs)&&h("div",{className:"ov rdy",style:{zIndex:60,cursor:"pointer"},onClick:tapIn},h("b",{style:{animation:"pu 1.6s infinite",fontSize:"clamp(1.4rem,5vw,2.4rem)"}},"اضغط للدخول")),
   !land&&h("div",{className:"ov rot"},h("div",{className:"ph"}),h("div",null,"قلّب الموبايل بالعرض عشان تكمل")));
 }
 ReactDOM.createRoot(document.getElementById("root")).render(h(App));
